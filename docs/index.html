@@ -3,1220 +3,212 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" href="assets/surge-symbol.svg" type="image/svg+xml">
-  <meta name="description" content="SURGE is an event-centric social media benchmark pairing sentiment time series with bin-aligned text and reply/repost interaction structure.">
-  <title>SURGE Dataset</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #14213d;
-      --muted: #5d677c;
-      --line: #d8dee9;
-      --paper: #ffffff;
-      --wash: #f6f8fb;
-      --blue: #2454a6;
-      --green: #2f7d4f;
-      --orange: #c8651b;
-      --red: #b83a32;
-      --violet: #6e4aa6;
-      --shadow: 0 18px 45px rgba(20, 33, 61, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 16px;
-      line-height: 1.6;
-    }
-
-    a {
-      color: inherit;
-    }
-
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      border-bottom: 1px solid rgba(216, 222, 233, 0.9);
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(14px);
-    }
-
-    .nav {
-      width: min(1180px, calc(100% - 40px));
-      min-height: 64px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 900;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .brand-logo { display: block; width: 172px; height: 45px; }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .nav-links a {
-      text-decoration: none;
-    }
-
-    .nav-links a:hover {
-      color: var(--ink);
-    }
-
-    .nav-live {
-      color: var(--green) !important;
-    }
-
-    .hero {
-      width: min(1180px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: 66px 0 48px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr);
-      gap: 42px;
-      align-items: end;
-    }
-
-    .eyebrow {
-      margin: 0 0 12px;
-      color: var(--green);
-      font-size: 13px;
-      font-weight: 850;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    h1,
-    h2,
-    h3 {
-      margin: 0;
-      line-height: 1.08;
-      letter-spacing: 0;
-    }
-
-    h1 {
-      max-width: 820px;
-      font-size: 58px;
-      font-weight: 930;
-    }
-
-    .hero-copy {
-      max-width: 820px;
-      margin: 22px 0 0;
-      color: var(--muted);
-      font-size: 20px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin-top: 28px;
-    }
-
-    .button {
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border-radius: 8px;
-      border: 1px solid var(--line);
-      padding: 0 18px;
-      text-decoration: none;
-      font-weight: 850;
-      white-space: nowrap;
-    }
-
-    .button.primary {
-      color: #fff;
-      border-color: var(--blue);
-      background: var(--blue);
-    }
-
-    .button.events {
-      border-color: var(--green);
-      background: var(--green);
-    }
-
-    .button.secondary {
-      color: var(--ink);
-      background: #fff;
-    }
-
-    .button:hover,
-    .button:focus-visible {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 20px rgba(20, 33, 61, 0.12);
-      outline: none;
-    }
-
-    .stats {
-      display: grid;
-      grid-column: 1 / -1;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0;
-      margin-top: 8px;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .stat {
-      padding: 18px 22px;
-      border-left: 1px solid var(--line);
-    }
-    .stat:first-child { border-left: 0; padding-left: 0; }
-
-    .stat strong {
-      display: block;
-      font-size: 30px;
-      line-height: 1;
-    }
-
-    .stat span {
-      display: block;
-      margin-top: 9px;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.35;
-    }
-    .stat-link { display: inline-block; margin-top: 7px; color: var(--blue); font-size: 12px; font-weight: 750; text-decoration: none; }
-    .stat-link:hover, .stat-link:focus-visible { text-decoration: underline; }
-
-    .section {
-      padding: 64px 0;
-      border-top: 1px solid rgba(216, 222, 233, 0.85);
-    }
-
-    .section.alt {
-      background: var(--wash);
-    }
-
-    .inner {
-      width: min(1180px, calc(100% - 40px));
-      margin: 0 auto;
-    }
-
-    .section-head {
-      display: grid;
-      grid-template-columns: minmax(0, 0.96fr) minmax(260px, 0.54fr);
-      gap: 48px;
-      align-items: end;
-      margin-bottom: 30px;
-    }
-
-    h2 {
-      font-size: 38px;
-      font-weight: 900;
-    }
-
-    .section-head p,
-    .lead {
-      margin: 0;
-      color: var(--muted);
-      font-size: 18px;
-    }
-
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      overflow: hidden;
-      background: #fff;
-    }
-
-    .data-table th,
-    .data-table td {
-      padding: 16px 18px;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
-      vertical-align: top;
-    }
-
-    .data-table th {
-      width: 34%;
-      background: #fbfcfe;
-      color: var(--ink);
-      font-weight: 850;
-    }
-
-    .data-table td {
-      color: var(--muted);
-    }
-
-    .data-table tr:last-child th,
-    .data-table tr:last-child td {
-      border-bottom: 0;
-    }
-
-    pre {
-      height: 100%;
-      min-height: 330px;
-      margin: 0;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 18px;
-      overflow: auto;
-      background: #101828;
-      color: #eef4ff;
-      font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .pill-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 18px 0 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .pill-list li {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 8px 12px;
-      background: #fff;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 720;
-    }
-
-    .featured-event {
-      min-width: 0;
-      padding: 4px 0 4px 34px;
-      border-left: 1px solid var(--line);
-    }
-    .featured-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 17px;
-      color: var(--green);
-      font-size: 11px;
-      font-weight: 850;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-    .featured-status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); letter-spacing: 0; text-transform: none; }
-    .featured-status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-    .featured-event h2 { max-width: 420px; font-size: 27px; line-height: 1.13; }
-    .featured-summary { display: -webkit-box; max-width: 440px; overflow: hidden; margin: 12px 0 0; color: var(--muted); font-size: 14px; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-    .featured-meta { display: flex; flex-wrap: wrap; gap: 9px 20px; margin-top: 17px; color: var(--muted); font-size: 12px; }
-    .featured-meta strong { color: var(--ink); }
-    .signal-preview { height: 72px; display: flex; align-items: end; gap: 5px; margin: 22px 0 8px; border-bottom: 1px solid var(--line); }
-    .signal-preview span { width: 100%; min-width: 4px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, var(--blue), #8ca9dc); opacity: .82; }
-    .signal-caption { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 10px; }
-    .featured-link { display: inline-flex; align-items: center; gap: 9px; margin-top: 20px; color: var(--blue); font-size: 13px; font-weight: 850; text-decoration: none; }
-
-    .audience-paths {
-      width: min(1180px, calc(100% - 40px));
-      margin: 12px auto 0;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-    .audience-path {
-      display: grid;
-      grid-template-columns: 42px 1fr auto;
-      gap: 18px;
-      align-items: center;
-      min-height: 138px;
-      padding: 25px 30px;
-      text-decoration: none;
-    }
-    .audience-path + .audience-path { border-left: 1px solid var(--line); }
-    .audience-path:hover, .audience-path:focus-visible { background: var(--wash); outline: none; }
-    .audience-number { align-self: start; color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .08em; }
-    .audience-copy strong, .audience-copy span { display: block; }
-    .audience-copy strong { font-size: 20px; line-height: 1.2; }
-    .audience-copy span { max-width: 440px; margin-top: 7px; color: var(--muted); font-size: 13px; }
-    .audience-arrow { color: var(--blue); font-size: 19px; }
-
-    .case-study {
-      margin-top: 72px;
-      padding: 76px 0 68px;
-      scroll-margin-top: 64px;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 82% 12%, rgba(58, 125, 92, .22), transparent 27%),
-        linear-gradient(135deg, #0e1b34 0%, #152440 58%, #10283a 100%);
-      color: #fff;
-    }
-    .case-study-inner { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
-    .case-study-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .55fr); gap: 56px; align-items: end; }
-    .case-study .eyebrow { color: #8fd4aa; }
-    .case-study h2 { max-width: 700px; margin: 0; color: #fff; font-size: clamp(34px, 5vw, 52px); line-height: 1.03; letter-spacing: -.035em; }
-    .case-study-intro { margin: 0; color: #b8c5d7; font-size: 15px; }
-    .case-carousel-controls { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin: 30px 0 14px; }
-    .case-counter { color: #91a3ba; font-size: 12px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
-    .case-arrows { display: flex; gap: 8px; }
-    .case-arrow {
-      width: 42px;
-      height: 42px;
-      border: 1px solid rgba(255,255,255,.22);
-      border-radius: 50%;
-      background: transparent;
-      color: #fff;
-      cursor: pointer;
-      font: inherit;
-      font-size: 19px;
-    }
-    .case-arrow:hover, .case-arrow:focus-visible { border-color: #8fd4aa; color: #8fd4aa; outline: none; }
-    .case-carousel-viewport {
-      position: relative;
-      overflow: hidden;
-      margin-inline: calc((100vw - min(1180px, calc(100vw - 40px))) / -2);
-      padding-inline: max(20px, calc((100vw - 1180px) / 2));
-    }
-    .case-carousel-track {
-      display: grid;
-      perspective: 1500px;
-      transform-style: preserve-3d;
-      gap: 20px;
-      padding: 26px 0 34px;
-    }
-    .event-story-card {
-      grid-area: 1 / 1;
-      width: min(920px, 78%);
-      justify-self: center;
-      min-width: 0;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,.18);
-      background: rgba(6, 16, 34, .46);
-      box-shadow: 0 22px 55px rgba(0,0,0,.22);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateX(0) scale(.68) translateZ(-240px);
-      transition: transform .55s cubic-bezier(.2,.72,.2,1), opacity .42s ease, filter .42s ease, border-color .42s ease;
-      will-change: transform, opacity, filter;
-    }
-    .event-story-card.is-active {
-      z-index: 3;
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(0) scale(1) translateZ(0);
-      filter: none;
-      border-color: rgba(143,212,170,.34);
-      box-shadow: 0 30px 75px rgba(0,0,0,.38);
-    }
-    .event-story-card.is-prev,
-    .event-story-card.is-next {
-      z-index: 1;
-      opacity: .28;
-      pointer-events: auto;
-      cursor: pointer;
-      filter: blur(3.2px) saturate(.62);
-      box-shadow: 0 18px 42px rgba(0,0,0,.22);
-    }
-    .event-story-card.is-prev {
-      transform: translateX(-74%) scale(.76) rotateY(15deg) translateZ(-120px);
-      transform-origin: right center;
-    }
-    .event-story-card.is-next {
-      transform: translateX(74%) scale(.76) rotateY(-15deg) translateZ(-120px);
-      transform-origin: left center;
-    }
-    .event-story-card.is-prev:hover,
-    .event-story-card.is-next:hover {
-      opacity: .48;
-      filter: blur(1.8px) saturate(.78);
-    }
-    .event-story-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: end; padding: 28px 30px 0; }
-    .event-story-index { display: block; margin-bottom: 7px; color: #8fd4aa; font-size: 10px; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
-    .event-story-head h3 { margin: 0; color: #fff; font-size: clamp(26px, 3vw, 38px); line-height: 1.08; }
-    .event-story-window { color: #8fa1b9; font-size: 11px; text-align: right; }
-    .case-proof {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      margin: 24px 30px 0;
-      border-top: 1px solid rgba(255,255,255,.18);
-      border-bottom: 1px solid rgba(255,255,255,.18);
-    }
-    .case-proof-item { padding: 20px 18px; border-left: 1px solid rgba(255,255,255,.14); }
-    .case-proof-item:first-child { border-left: 0; }
-    .case-proof-item strong, .case-proof-item span { display: block; }
-    .case-proof-item strong { font-size: 24px; line-height: 1.15; }
-    .case-proof-item span { margin-top: 5px; color: #93a4bb; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; }
-    .case-study-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(340px, .9fr); gap: 0; border: 1px solid rgba(255,255,255,.16); }
-    .case-chart-panel { min-width: 0; padding: 28px 30px 25px; background: rgba(4, 13, 29, .34); }
-    .case-panel-head { display: flex; justify-content: space-between; gap: 20px; align-items: start; margin-bottom: 22px; }
-    .case-panel-head strong, .case-panel-head span { display: block; }
-    .case-panel-head strong { font-size: 18px; }
-    .case-panel-head span { margin-top: 3px; color: #8fa1b9; font-size: 12px; }
-    .case-peak { padding-top: 2px; color: #dce7f4; font-size: 12px; text-align: right; }
-    .case-peak b { color: #8fd4aa; font-size: 18px; }
-    .case-chart { display: block; width: 100%; height: auto; min-height: 230px; }
-    .case-axis { display: flex; justify-content: space-between; margin-top: 7px; color: #8092ab; font-size: 10px; }
-    .sentiment-band { margin-top: 24px; padding-top: 19px; border-top: 1px solid rgba(255,255,255,.12); }
-    .sentiment-band-head { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 10px; color: #aebbd0; font-size: 11px; }
-    .sentiment-mix { display: flex; height: 8px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.12); }
-    .sentiment-legend { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 10px; color: #93a4bb; font-size: 11px; }
-    .sentiment-legend i { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; }
-    .case-excerpts { padding: 28px 30px; border-left: 1px solid rgba(255,255,255,.16); }
-    .excerpt-heading { margin-bottom: 8px; }
-    .case-excerpts h3 { margin: 0; color: #fff; font-size: 18px; }
-    .case-excerpts-intro { margin: 5px 0 16px; color: #8fa1b9; font-size: 12px; }
-    .processed-post { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.13); }
-    .processed-post.no-media { grid-template-columns: 1fr; }
-    .post-media-link { height: 66px; display: block; overflow: hidden; border: 1px solid rgba(255,255,255,.2); background: #101c31; }
-    .post-media-link img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .2s ease, filter .2s ease; }
-    .post-media-link:hover img, .post-media-link:focus-visible img { transform: scale(1.045); filter: brightness(1.08); }
-    .processed-post-meta { display: flex; flex-wrap: wrap; gap: 7px 12px; align-items: center; color: #8496ae; font-size: 10px; text-transform: uppercase; letter-spacing: .055em; }
-    .sentiment-chip { padding: 2px 7px; border: 1px solid currentColor; border-radius: 999px; letter-spacing: .04em; }
-    .sentiment-chip.positive { color: #80c99b; }
-    .sentiment-chip.neutral { color: #b9c3d1; }
-    .sentiment-chip.negative { color: #e18a80; }
-    .post-source-link { color: #9db4d1; text-decoration: none; }
-    .post-source-link:hover, .post-source-link:focus-visible { color: #fff; }
-    .processed-post blockquote { margin: 10px 0 0; color: #f5f8fc; font-size: 15px; line-height: 1.45; }
-    .case-caption { margin: 16px 0 0; color: #788ba5; font-size: 10px; line-height: 1.5; }
-    .case-pipeline { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 28px; border-top: 1px solid rgba(255,255,255,.16); border-bottom: 1px solid rgba(255,255,255,.16); }
-    .pipeline-step { position: relative; padding: 19px 26px 19px 0; color: #b8c5d7; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
-    .pipeline-step:not(:last-child)::after { content: "\2192"; position: absolute; right: 10px; color: #5687c9; }
-    .case-link { display: inline-flex; margin-top: 25px; color: #fff; font-size: 13px; font-weight: 850; text-decoration: none; }
-    .case-link:hover { color: #8fd4aa; }
-    .event-story-footer { display: flex; justify-content: space-between; gap: 20px; align-items: center; padding: 0 30px 25px; }
-    .event-story-footer .case-caption { margin: 0; }
-    .event-story-footer .case-link { flex: none; margin: 0; }
-    .case-carousel-dots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
-    .case-dot { width: 24px; height: 4px; padding: 0; border: 0; border-radius: 99px; background: rgba(255,255,255,.22); cursor: pointer; }
-    .case-dot[aria-current="true"] { width: 44px; background: #8fd4aa; }
-
-    .principles {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-    }
-    .principle { min-width: 0; padding: 28px 26px; border-left: 1px solid var(--line); }
-    .principle:first-child { padding-left: 0; border-left: 0; }
-    .principle-index { display: block; margin-bottom: 26px; color: var(--green); font-size: 11px; font-weight: 850; letter-spacing: .1em; }
-    .principle h3 { margin-bottom: 10px; font-size: 20px; }
-    .principle p { margin: 0; color: var(--muted); font-size: 14px; }
-
-    .research-hub { padding: 64px 0 78px; border-top: 1px solid var(--line); background: var(--paper); }
-    .research-intro { display: grid; grid-template-columns: minmax(0, .9fr) minmax(260px, .55fr); gap: 48px; align-items: end; margin-bottom: 26px; }
-    .research-intro p { margin: 0; color: var(--muted); font-size: 16px; }
-    .research-disclosure { border-top: 1px solid var(--line); }
-    .research-disclosure:last-of-type { border-bottom: 1px solid var(--line); }
-    .research-disclosure summary {
-      min-height: 88px;
-      display: grid;
-      grid-template-columns: 34px minmax(180px, .7fr) minmax(240px, 1.2fr) auto;
-      gap: 18px;
-      align-items: center;
-      cursor: pointer;
-      list-style: none;
-    }
-    .research-disclosure summary::-webkit-details-marker { display: none; }
-    .research-disclosure summary:hover, .research-disclosure summary:focus-visible { color: var(--blue); outline: none; }
-    .research-index { color: var(--green); font-size: 11px; font-weight: 850; }
-    .research-title { font-size: 20px; font-weight: 900; }
-    .research-summary { color: var(--muted); font-size: 13px; }
-    .research-toggle { color: var(--blue); font-size: 20px; transition: transform .18s ease; }
-    .research-disclosure[open] .research-toggle { transform: rotate(45deg); }
-    .research-body { padding: 6px 0 34px 52px; }
-    .research-body .lead { margin-bottom: 18px; font-size: 14px; }
-    .resource-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .resource-item { padding: 18px 18px; border-left: 1px solid var(--line); }
-    .resource-item:first-child { padding-left: 0; border-left: 0; }
-    .resource-item strong, .resource-item span { display: block; }
-    .resource-item strong { font-size: 14px; }
-    .resource-item span { margin-top: 5px; color: var(--muted); font-size: 12px; }
-
-    .footer {
-      border-top: 1px solid var(--line);
-      padding: 34px 0;
-      background: #fff;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .footer-inner {
-      width: min(1180px, calc(100% - 40px));
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    @media (min-width: 901px) {
-      .case-study {
-        min-height: calc(100vh - 64px);
-        padding: 16px 0 8px;
-        display: flex;
-        align-items: center;
-      }
-      .case-study-head { grid-template-columns: minmax(0, 1.25fr) minmax(300px, .55fr); gap: 44px; align-items: center; }
-      .case-study h2 { max-width: 760px; font-size: clamp(30px, 2.7vw, 38px); white-space: normal; text-wrap: balance; }
-      .case-study .eyebrow { margin-bottom: 4px; }
-      .case-study-intro { font-size: 13px; line-height: 1.5; }
-      .case-carousel-controls { margin: 7px 0 0; }
-      .case-arrow { width: 32px; height: 32px; font-size: 14px; }
-      .case-carousel-track { padding: 4px 0 6px; }
-      .event-story-head { padding: 15px 22px 0; }
-      .event-story-head h3 { font-size: clamp(24px, 2.35vw, 32px); }
-      .case-proof { margin: 12px 22px 0; }
-      .case-proof-item { padding: 10px 12px; }
-      .case-proof-item strong { font-size: 20px; }
-      .case-proof-item span { margin-top: 2px; font-size: 9px; }
-      .case-chart-panel { padding: 14px 20px 13px; }
-      .case-panel-head { margin-bottom: 7px; }
-      .case-panel-head strong { font-size: 15px; }
-      .case-panel-head span { font-size: 10px; }
-      .case-peak { font-size: 10px; }
-      .case-peak b { font-size: 15px; }
-      .case-chart { min-height: 110px; max-height: 125px; }
-      .case-axis { margin-top: 2px; }
-      .sentiment-band { margin-top: 9px; padding-top: 9px; }
-      .sentiment-band-head { margin-bottom: 6px; font-size: 9px; }
-      .sentiment-legend { gap: 8px 14px; margin-top: 6px; font-size: 9px; }
-      .case-excerpts { padding: 14px 20px; }
-      .case-excerpts h3 { font-size: 15px; }
-      .case-excerpts-intro { margin: 2px 0 6px; font-size: 10px; }
-      .excerpt-heading { margin-bottom: 2px; }
-      .processed-post { grid-template-columns: 76px minmax(0, 1fr); gap: 8px; padding: 4px 0; }
-      .post-media-link { height: 52px; }
-      .processed-post-meta { gap: 5px 8px; font-size: 8px; }
-      .sentiment-chip { padding: 1px 5px; }
-      .processed-post blockquote { margin-top: 4px; font-size: 11px; line-height: 1.28; }
-      .event-story-footer { padding: 7px 22px 12px; }
-      .event-story-footer .case-caption { font-size: 9px; }
-      .event-story-footer .case-link { font-size: 11px; }
-      .case-carousel-dots { margin-top: 4px; }
-      .case-pipeline { margin-top: 4px; }
-      .pipeline-step { padding: 5px 22px 5px 0; font-size: 8px; }
-    }
-
-    @media (min-width: 901px) and (max-width: 1120px) {
-      .case-study-head { grid-template-columns: 1fr; gap: 12px; align-items: start; }
-      .case-study h2 { max-width: 820px; }
-      .case-study-intro { max-width: 720px; }
-    }
-
-    @media (max-width: 900px) {
-      .nav {
-        min-height: 60px;
-        padding: 8px 0;
-      }
-
-      .nav-links {
-        width: auto;
-        gap: 14px;
-        overflow: visible;
-      }
-
-      .hero {
-        padding-top: 44px;
-        grid-template-columns: 1fr;
-      }
-
-      h1 {
-        font-size: 44px;
-      }
-
-      .hero-copy {
-        font-size: 18px;
-      }
-
-      .stats,
-      .section-head,
-      .research-intro {
-        grid-template-columns: 1fr;
-      }
-      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .audience-paths, .principles { grid-template-columns: 1fr; }
-      .case-study-head, .case-study-grid { grid-template-columns: 1fr; }
-      .event-story-head { grid-template-columns: 1fr; }
-      .event-story-window { text-align: left; }
-      .case-excerpts { border-top: 1px solid rgba(255,255,255,.16); border-left: 0; }
-      .case-pipeline { grid-template-columns: 1fr; }
-      .pipeline-step { padding: 13px 0; border-top: 1px solid rgba(255,255,255,.09); }
-      .pipeline-step:first-child { border-top: 0; }
-      .pipeline-step:not(:last-child)::after { right: 2px; transform: rotate(90deg); }
-      .audience-path + .audience-path, .principle { border-left: 0; border-top: 1px solid var(--line); }
-      .principle:first-child { border-top: 0; }
-      .principle, .principle:first-child { padding: 24px 0; }
-      .research-disclosure summary { grid-template-columns: 34px 1fr auto; }
-      .research-summary { grid-column: 2 / -1; padding-bottom: 18px; }
-      .resource-list { grid-template-columns: 1fr; }
-      .resource-item, .resource-item:first-child { padding: 15px 0; border-top: 1px solid var(--line); border-left: 0; }
-      .resource-item:first-child { border-top: 0; }
-    }
-
-    @media (max-width: 540px) {
-      .nav,
-      .hero,
-      .inner,
-      .footer-inner,
-      .audience-paths {
-        width: min(100% - 28px, 1180px);
-      }
-      .case-study { margin-top: 48px; padding: 54px 0 48px; }
-      .case-study-inner { width: min(100% - 28px, 1180px); }
-      .case-study-head { gap: 22px; }
-      .case-proof { grid-template-columns: 1fr 1fr; }
-      .case-proof-item, .case-proof-item:first-child { padding: 15px 12px; border-top: 1px solid rgba(255,255,255,.1); border-left: 1px solid rgba(255,255,255,.1); }
-      .case-proof-item:nth-child(-n+2) { border-top: 0; }
-      .case-proof-item:nth-child(odd) { padding-left: 0; border-left: 0; }
-      .case-chart-panel, .case-excerpts { padding: 22px 18px; }
-      .case-carousel-viewport { margin-inline: -14px; padding-inline: 0; }
-      .case-carousel-track { padding: 18px 0 24px; perspective: 1000px; }
-      .event-story-card { width: 86%; }
-      .event-story-card.is-prev { transform: translateX(-82%) scale(.72) rotateY(12deg) translateZ(-90px); }
-      .event-story-card.is-next { transform: translateX(82%) scale(.72) rotateY(-12deg) translateZ(-90px); }
-      .event-story-head { padding: 22px 18px 0; }
-      .case-proof { margin: 20px 18px 0; }
-      .event-story-footer { display: block; padding: 0 18px 22px; }
-      .event-story-footer .case-link { margin-top: 14px; }
-      .case-panel-head { display: block; }
-      .case-peak { margin-top: 10px; text-align: left; }
-      .case-chart { min-height: 180px; }
-
-      h1 {
-        font-size: 35px;
-      }
-      .brand-logo { width: 126px; height: 34px; }
-      .nav-links { gap: 12px; font-size: 12px; }
-      .nav-links a:last-child { display: none; }
-      .stats { grid-template-columns: 1fr; }
-      .stat, .stat:first-child { padding: 14px 0; border-left: 0; border-top: 1px solid var(--line); }
-      .stat:first-child { border-top: 0; }
-      .featured-event { padding: 27px 0 0; border-top: 1px solid var(--line); border-left: 0; }
-      .audience-path { grid-template-columns: 32px 1fr auto; gap: 12px; min-height: 124px; padding: 21px 0; }
-      .research-hub { padding: 48px 0 58px; }
-      .research-disclosure summary { min-height: 76px; grid-template-columns: 28px 1fr auto; gap: 10px; }
-      .research-summary { display: none; }
-      .research-body { padding: 5px 0 28px; }
-
-      h2 {
-        font-size: 30px;
-      }
-
-      .data-table,
-      .data-table tbody,
-      .data-table tr,
-      .data-table th,
-      .data-table td {
-        display: block;
-        width: 100%;
-      }
-
-      .data-table th {
-        border-bottom: 0;
-        padding-bottom: 6px;
-      }
-    }
-  </style>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Explore the SURGE dataset: social media activity, sentiment, text and interactions aligned to real-world events, with an open event catalog and a fixed forecasting benchmark.">
+  <title>SURGE · Dataset overview</title>
+  <link rel="icon" href="assets/surge-home-20261129/media/surge-symbol.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/surge-home-20261129/style.css">
+  <script>
+    if (new URLSearchParams(location.search).get('view') === 'explore') {
+      document.documentElement.classList.add('overview-only');
+    }
+  </script>
+  <script src="assets/surge-home-20261129/case-data.js" defer></script>
+  <script src="assets/surge-home-20261129/case-plots.js" defer></script>
+  <link rel="stylesheet" href="assets/surge-home-20261129/layers.css">
+  <script src="assets/surge-home-20261129/layers.js" defer></script>
+  <script src="assets/surge-home-20261129/catalog-data.js" defer></script>
+  <script src="assets/surge-home-20261129/catalog.js" defer></script>
+  <script src="assets/surge-home-20261129/data.js" defer></script>
+  <script src="assets/surge-home-20261129/geo.js" defer></script>
+  <script src="assets/surge-home-20261129/plot.js" defer></script>
+  <script src="assets/surge-home-20261129/app.js" defer></script>
 </head>
-<body>
-  <header class="site-header">
-    <nav class="nav" aria-label="Primary navigation">
-      <a class="brand" href="#top" aria-label="SURGE Dataset home">
-        <img class="brand-logo" src="assets/surge-logo.svg" alt="SURGE Event Intelligence">
-      </a>
-      <div class="nav-links">
-        <a href="#overview">Overview</a>
-        <a href="dataset.html" aria-label="Dataset Details">Dataset</a>
-        <a class="nav-live" href="live/index.html" aria-label="Explore Events">Events</a>
-        <a href="https://github.com/synlp/SURGE">GitHub</a>
-      </div>
-    </nav>
+<body id="top">
+  <a class="skip" href="#overview">Skip to dataset overview</a>
+  <header class="site-head">
+    <div class="wrap nav-line">
+      <a class="wordmark" href="#top" aria-label="SURGE home"><picture><source media="(max-width: 375px)" srcset="assets/surge-home-20261129/media/surge-symbol.svg"><img src="assets/surge-home-20261129/media/surge-logo.svg" alt="SURGE Event Intelligence" width="172" height="45"></picture></a>
+      <nav aria-label="Main navigation">
+        <a class="current" aria-current="page" href="#overview">Overview</a>
+        <a href="https://synlp.github.io/SURGE/live/index.html">Explore events</a>
+        <a href="#research">Benchmark</a>
+        <a class="git" href="https://github.com/synlp/SURGE"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.5 21.6c.55.1.76-.24.76-.53v-2.1c-3.09.67-3.74-1.31-3.74-1.31-.51-1.28-1.24-1.62-1.24-1.62-1.01-.69.08-.67.08-.67 1.12.08 1.71 1.15 1.71 1.15.99 1.7 2.61 1.21 3.25.93.1-.72.39-1.21.71-1.49-2.46-.28-5.05-1.23-5.05-5.48 0-1.21.43-2.2 1.14-2.97-.12-.28-.5-1.41.1-2.94 0 0 .93-.3 3.05 1.14a10.6 10.6 0 0 1 5.54 0c2.12-1.44 3.05-1.14 3.05-1.14.6 1.53.22 2.66.1 2.94.71.77 1.14 1.76 1.14 2.97 0 4.26-2.6 5.2-5.07 5.47.4.34.75 1.02.75 2.06v3.06c0 .3.2.64.77.53A11.1 11.1 0 0 0 12 .9Z"/></svg>GitHub</a>
+      </nav>
+    </div>
   </header>
-
-  <main id="top">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-main">
-        <p class="eyebrow">Social-media event intelligence</p>
-        <h1 id="hero-title">Understand how public conversations evolve around real-world events.</h1>
-        <p class="hero-copy">
-          SURGE brings activity, sentiment, topics, text, and interaction structure
-          into one event-centered view—while retaining a reproducible benchmark for research.
-        </p>
-        <div class="hero-actions" aria-label="Page shortcuts">
-          <a class="button primary events" href="live/index.html">Explore Public Events <span aria-hidden="true">→</span></a>
-          <a class="button secondary" href="https://github.com/synlp/SURGE/tree/299a81284278992dc22d5d6c8ec696af420f8b48">Download SURGE 1.0</a>
-          <a class="button secondary" href="https://github.com/synlp/SURGE">View Repository</a>
-          <a class="button secondary" href="https://github.com/synlp/SURGE/blob/main/DATASHEET.md">Read Datasheet</a>
+  <main class="wrap">
+    <section class="overview" id="overview" aria-labelledby="overview-title">
+      <div class="overview-copy">
+        <p class="section-tag">The SURGE dataset</p>
+        <h1 id="overview-title">Public reactions to<br>real-world events.</h1>
+        <p class="overview-lead">Follow how a public conversation changes over time. SURGE aligns post counts, sentiment, text and interactions on a shared timeline for each event.</p>
+        <div class="overview-actions">
+          <a class="action-primary" href="https://synlp.github.io/SURGE/live/index.html">Explore the catalog <span aria-hidden="true">→</span></a>
+          <a class="action-secondary" href="https://synlp.github.io/SURGE/dataset.html">Dataset documentation</a>
+        </div>
+        <div class="release">
+          <p class="release-scope"><a href="https://synlp.github.io/SURGE/live/data/collection-summary-v1.js">Collection release · September 2026</a></p>
+          <dl class="release-stats">
+            <div><dt>Released events</dt><dd>395</dd></div>
+            <div><dt>Collected posts</dt><dd>25.1M</dd></div>
+            <div><dt>Public time bins</dt><dd>6 hours</dd></div>
+          </dl>
         </div>
       </div>
-      <aside class="featured-event" aria-labelledby="featured-title">
-        <div class="featured-label"><span>Featured recent analysis</span><span class="featured-status" id="featured-event-count">351 events online</span></div>
-        <h2 id="featured-title">Explore the latest public event</h2>
-        <p class="featured-summary" id="featured-summary">Open an event to follow attention, sentiment, topics, and emerging viewpoints across its published timeline.</p>
-        <div class="featured-meta"><span id="featured-category">Event analysis</span><span><strong id="featured-posts">—</strong> posts</span><span id="featured-date">Updated release</span></div>
-        <div class="signal-preview" aria-hidden="true">
-          <span style="height:22%"></span><span style="height:31%"></span><span style="height:28%"></span><span style="height:46%"></span><span style="height:39%"></span><span style="height:61%"></span><span style="height:83%"></span><span style="height:67%"></span><span style="height:74%"></span><span style="height:49%"></span><span style="height:58%"></span><span style="height:37%"></span><span style="height:42%"></span><span style="height:27%"></span>
+      <figure class="family-panel" id="family-panel" aria-labelledby="family-title" tabindex="-1">
+        <figcaption>
+          <div class="catalog-heading"><h2 id="family-title">Explore catalog coverage</h2><a class="catalog-source" href="https://synlp.github.io/SURGE/live/data/event-catalog-v1.json" aria-label="Open the public catalog snapshot">Source ↗</a></div>
+          <p id="catalog-period">351 browsable events · August 2026 snapshot</p>
+        </figcaption>
+        <div class="catalog-year-control">
+          <p id="year-label"><span id="year-caption">Observation windows by start year</span> <span class="utc">(UTC)</span></p>
+          <div id="catalog-years" role="group" aria-labelledby="year-label"></div>
         </div>
-        <div class="signal-caption"><span>Discussion activity</span><span>Event timeline</span></div>
-        <a class="featured-link" id="featured-link" href="live/index.html">Open event analysis <span aria-hidden="true">→</span></a>
-      </aside>
-      <div class="stats" aria-label="Dataset snapshot">
-        <div class="stat">
-          <strong id="release-event-count">395</strong>
-          <span>released events after quality filtering</span>
-        </div>
-        <div class="stat">
-          <strong id="release-post-count">25.1M</strong>
-          <span>posts in the current collection</span>
-          <a class="stat-link" href="live/index.html#growth-log">View growth log →</a>
-        </div>
-        <div class="stat">
-          <strong>5</strong>
-          <span>event families spanning public affairs, crises, technology, and culture</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="audience-paths" aria-label="Ways to use SURGE">
-      <a class="audience-path" href="live/index.html">
-        <span class="audience-number">01</span>
-        <span class="audience-copy"><strong>Explore public events</strong><span>Search the collection and open activity, sentiment, topic, and viewpoint analysis.</span></span>
-        <span class="audience-arrow" aria-hidden="true">→</span>
-      </a>
-      <a class="audience-path" href="dataset.html">
-        <span class="audience-number">02</span>
-        <span class="audience-copy"><strong>Understand the dataset</strong><span>Review coverage, data layers, measurement standards, benchmark tasks, and release structure.</span></span>
-        <span class="audience-arrow" aria-hidden="true">→</span>
-      </a>
-    </section>
-
-    <section class="case-study" id="event-stories" aria-labelledby="case-study-title">
-      <div class="case-study-inner">
-        <div class="case-study-head">
-          <div>
-            <p class="eyebrow">Recent high-volume examples</p>
-            <h2 id="case-study-title">Three major events, traced through public discussion.</h2>
-          </div>
-          <p class="case-study-intro">Explore examples from the current release window, connecting reviewed source posts and media with interaction structure and temporal activity.</p>
-        </div>
-        <div class="case-carousel-controls">
-          <span class="case-counter"><span id="case-counter">01 / 03</span>&nbsp;&nbsp;·&nbsp;&nbsp;Auto-advance 10s</span>
-          <div class="case-arrows" aria-label="Event card controls">
-            <button class="case-arrow" id="case-prev" type="button" aria-label="Previous event">&larr;</button>
-            <button class="case-arrow" id="case-next" type="button" aria-label="Next event">&rarr;</button>
+        <div class="family-body">
+          <div id="family-grid" aria-hidden="true"></div>
+          <div class="family-keys" role="group" aria-label="Highlight an event family">
+            <button class="family-key" type="button" data-family="sports_entertainment" data-count="146" data-label="Sports &amp; entertainment" style="--family:#2454a6" aria-pressed="false" disabled><span>Sports &amp; entertainment</span><b>146</b></button>
+            <button class="family-key" type="button" data-family="political" data-count="54" data-label="Politics" style="--family:#3f8a62" aria-pressed="false" disabled><span>Politics</span><b>54</b></button>
+            <button class="family-key" type="button" data-family="technology" data-count="54" data-label="Technology" style="--family:#8261a5" aria-pressed="false" disabled><span>Technology</span><b>54</b></button>
+            <button class="family-key" type="button" data-family="natural_disaster" data-count="51" data-label="Natural disasters" style="--family:#c56a2f" aria-pressed="false" disabled><span>Natural disasters</span><b>51</b></button>
+            <button class="family-key" type="button" data-family="social_movement" data-count="46" data-label="Social movements" style="--family:#487f8d" aria-pressed="false" disabled><span>Social movements</span><b>46</b></button>
           </div>
         </div>
-        <div class="case-carousel-viewport">
-          <div class="case-carousel-track" id="case-carousel" aria-label="Processed event examples"></div>
-        </div>
-        <div class="case-carousel-dots" id="case-dots" aria-label="Choose an event card"></div>
-
-        <div class="case-pipeline" aria-label="Processing stages">
-          <span class="pipeline-step">Collected posts</span>
-          <span class="pipeline-step">Normalized text</span>
-          <span class="pipeline-step">Reply structure</span>
-          <span class="pipeline-step">Post-level sentiment</span>
-          <span class="pipeline-step">Event signals</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="section alt" id="overview">
-      <div class="inner">
-        <div class="section-head">
-          <h2>Why SURGE?</h2>
-          <p>
-            Public events unfold through volume, sentiment, text, and interaction structure.
-            SURGE puts those signals into a unified event-level benchmark instead of treating
-            each time series as an isolated numerical trace.
-          </p>
-        </div>
-        <div class="principles">
-          <article class="principle">
-            <span class="principle-index">01 · EVENT</span>
-            <h3>Event-Centric</h3>
-            <p>
-              The registry covers <span id="registry-event-count">395</span> real events across natural disasters, politics, social
-              movements, technology, and sports or entertainment.
-            </p>
-          </article>
-          <article class="principle">
-            <span class="principle-index">02 · TIME</span>
-            <h3>Multi-Granularity</h3>
-            <p>
-              Each event is released at 6-hour, 12-hour, and 1-day views when its active period
-              satisfies the minimum-bin threshold.
-            </p>
-          </article>
-          <article class="principle">
-            <span class="principle-index">03 · CONTEXT</span>
-            <h3>Text And Graph Signals</h3>
-            <p>
-              Numerical targets are paired with sampled bin-aligned text views and reply / repost
-              edges so models can use more than scalar history.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="research-hub" id="research">
-      <div class="inner">
-        <div class="research-intro">
-          <div><p class="eyebrow">Research resources</p><h2>Dataset documentation, when you need it.</h2></div>
-          <div><p>The public homepage stays focused on events. Technical specifications remain available below, with the complete data model and expansion standards on a dedicated page.</p><a class="featured-link" href="dataset.html">Open Dataset Details <span aria-hidden="true">→</span></a></div>
-        </div>
-        <details class="research-disclosure" id="data-card">
-          <summary><span class="research-index">01</span><span class="research-title">Dataset Card</span><span class="research-summary">Scale, tasks, granularities, artifacts, and licensing.</span><span class="research-toggle" aria-hidden="true">+</span></summary>
-          <div class="research-body">
-        <table class="data-table">
-          <tbody>
-            <tr>
-              <th scope="row">Full name</th>
-              <td>Social-media Unified Reaction-Graph Event dataset.</td>
-            </tr>
-            <tr>
-              <th scope="row">Primary tasks</th>
-              <td>Discussion Intensity forecasting and Sentiment Polarity forecasting over event-aligned temporal bins.</td>
-            </tr>
-            <tr>
-              <th scope="row">Release scale</th>
-              <td id="release-scale">395 events and 25.1M posts in the current collection.</td>
-            </tr>
-            <tr>
-              <th scope="row">Granularities</th>
-              <td>The public event collection uses 6H summaries; benchmark exports also support 12H and 1D views.</td>
-            </tr>
-            <tr>
-              <th scope="row">Core artifacts</th>
-              <td>Raw and normalized CSV time series, normalization statistics, event metadata, sampled text views, and reply / repost edge lists.</td>
-            </tr>
-            <tr>
-              <th scope="row">Licensing</th>
-              <td>MIT for code; CC BY 4.0 for author-created derivative data, as specified in the repository license.</td>
-            </tr>
-          </tbody>
-        </table>
-        <ul class="pill-list" aria-label="Event categories">
-          <li>natural_disaster</li>
-          <li>political</li>
-          <li>social_movement</li>
-          <li>technology</li>
-          <li>sports_entertainment</li>
-        </ul>
+        <output id="family-readout" aria-live="polite"></output>
+        <details id="catalog-matches">
+          <summary><span id="match-label">Browse matching events</span><span class="match-chevron" aria-hidden="true"></span></summary>
+          <div class="match-head" aria-hidden="true"><span>Event</span><span>Window start · UTC</span></div>
+          <ul id="match-list" aria-label="Matching catalog events and their observation window start dates in UTC"></ul>
+          <div id="match-pages" role="group" aria-label="Catalog result pages">
+            <button id="match-prev" type="button">Previous</button><output id="match-page" aria-live="polite"></output><button id="match-next" type="button">Next</button>
           </div>
         </details>
-        <details class="research-disclosure" id="quick-start">
-          <summary><span class="research-index">02</span><span class="research-title">Quick Start</span><span class="research-summary">Schemas, synthetic examples, benchmark code, and chronological splits.</span><span class="research-toggle" aria-hidden="true">+</span></summary>
-          <div class="research-body">
-            <div class="resource-list" aria-label="Repository resources">
-              <div class="resource-item"><strong>Schema Docs</strong><span>Field-level documentation for numerical series, metadata, text views, and edges.</span></div>
-              <div class="resource-item"><strong>Synthetic Examples</strong><span>Two mini-events instantiate every schema at all three granularities.</span></div>
-              <div class="resource-item"><strong>Benchmark Code</strong><span>Dataloaders, metrics, training loop, and CMA reference probe.</span></div>
+      </figure>
+    </section>
+    <section class="layer-section" aria-labelledby="layers-title">
+      <div class="section-bar"><h2 id="layers-title">What’s in the dataset?</h2><a class="text-link" href="https://synlp.github.io/SURGE/dataset.html">Data formats</a></div>
+      <div class="layers">
+        <article><h3>Event records</h3><p>A stable ID, category and observation window identify each event across files.</p><code>event_metadata.json</code><button hidden type="button" class="layer-toggle" data-layer="records" aria-controls="layer-preview" aria-expanded="false">View fields</button></article>
+        <article><h3>Time series</h3><p>Post volume and average model-labeled sentiment trace changes in each time bin.</p><code>comment_count.csv</code><button hidden type="button" class="layer-toggle" data-layer="time" aria-controls="layer-preview" aria-expanded="false">View fields</button></article>
+        <article><h3>Text samples</h3><p>Sampled posts and replies give context to a rise or fall in discussion.</p><code>text_view.jsonl</code><button hidden type="button" class="layer-toggle" data-layer="text" aria-controls="layer-preview" aria-expanded="false">View fields</button></article>
+        <article><h3>Interaction graphs</h3><p>Time-stamped edges record how posts connect through replies, reposts and quotes.</p><code>edges.jsonl</code><button hidden type="button" class="layer-toggle" data-layer="graph" aria-controls="layer-preview" aria-expanded="false">View fields</button></article>
+      </div>
+      <section id="layer-preview" class="layer-preview" aria-labelledby="layer-question" hidden>
+        <div class="layer-preview-head"><h3 id="layer-question" tabindex="-1"></h3><button id="layer-close" type="button" aria-label="Close field preview">×</button></div>
+        <div class="layer-preview-body">
+          <dl id="layer-fields"></dl>
+          <div class="layer-example"><h4>Synthetic sample excerpt</h4><pre id="layer-excerpt"></pre><div class="layer-sources"><a id="layer-sample-link">Sample file</a><a id="layer-schema-link">Field schema</a></div></div>
+        </div>
+      </section>
+      <p class="layer-note">Text and graph availability varies by event and release.</p>
+    </section>
+    <section id="case-studies" class="case-section" aria-labelledby="cases-heading">
+      <div class="section-bar"><h2 id="cases-heading">Two events in focus</h2><a class="text-link" href="https://synlp.github.io/SURGE/live/index.html">All events</a></div>
+      <p class="case-intro">Both photographs were taken on the busiest complete day in their respective SURGE records. Each chart scales to its own peak. Select a bar to inspect a day.</p>
+      <div class="case-grid">
+        <article class="case-card" data-case-id="artemis_moon_mission" aria-labelledby="case-artemis">
+          <figure class="case-photo">
+            <img src="assets/surge-home-20261129/media/case-space.webp" width="840" height="490" loading="lazy" alt="The Artemis I rocket rises above the launch pad at night, lighting clouds of exhaust.">
+            <figcaption><a class="case-credit" href="https://www.nasa.gov/image-article/two-years-ago-artemis-i-liftoff/" aria-label="Artemis I photograph by NASA and Joel Kowsky. View the original photograph.">NASA / Joel Kowsky ↗</a></figcaption>
+          </figure>
+          <div class="case-body">
+            <p class="case-meta">Technology <span>·</span> November 2022</p>
+            <h3 id="case-artemis">Artemis I Moon Mission</h3>
+            <p class="case-caption">NASA’s uncrewed Artemis I mission lifted off from Kennedy Space Center on 16 November.</p>
+            <div class="case-signal">
+              <div class="case-plot-head"><span>Daily posts · UTC</span><output class="case-reading">16 Nov 2022 · 536 posts · Peak day</output></div>
+              <div class="case-plot" aria-label="Explore daily posts for Artemis I"></div>
+              <div class="case-axis" aria-hidden="true"><span class="case-start"></span><span class="case-end"></span></div>
             </div>
-            <p class="lead">Chronological 70 / 10 / 20 splits and split-internal imputation keep missing-bin handling inside train, validation, and test boundaries.</p>
-            <pre aria-label="SURGE quick-start commands">pip install -r requirements.txt
-
-# Inspect the released event registry
-python -c "from event_config import get_real_events; print(len(get_real_events()))"
-
-# Load one pooled forecasting setup
-python -c "
-from benchmark.data_loader import create_dataloaders
-train, val, test, meta = create_dataloaders(
-    data_dir='data/events',
-    interval='1D',
-    variable='sentiment_polarity',
-    seq_len=14,
-    pred_len=7,
-)
-print(len(meta['event_names']), len(train.dataset), len(val.dataset), len(test.dataset))
-"</pre>
+            <div class="case-actions">
+              <a class="case-open text-link" href="https://synlp.github.io/SURGE/live/event.html?id=artemis_moon_mission">Open event analysis</a>
+              <a class="case-locate" href="#family-panel" data-locate-id="artemis_moon_mission">Locate in catalog</a>
+            </div>
           </div>
-        </details>
+        </article>
+        <article class="case-card" data-case-id="surge300v2-026" aria-labelledby="case-milton">
+          <figure class="case-photo">
+            <img src="assets/surge-home-20261129/media/case-earth.webp" width="840" height="490" loading="lazy" alt="Hurricane Milton’s eye and spiral cloud bands over the Gulf of Mexico, photographed from the International Space Station on 8 October 2024.">
+            <figcaption><a class="case-credit" href="https://science.nasa.gov/earth/earth-observatory/hurricane-milton-crosses-florida-153440/" title="Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center." aria-label="Image courtesy of the Earth Science and Remote Sensing Unit, NASA Johnson Space Center. View the original photograph.">NASA Johnson Space Center ↗</a></figcaption>
+          </figure>
+          <div class="case-body">
+            <p class="case-meta">Natural disasters <span>·</span> October 2024</p>
+            <h3 id="case-milton">Hurricane Milton</h3>
+            <p class="case-caption">An astronaut photographed Milton over the Gulf of Mexico on 8 October, a day before landfall in Florida.</p>
+            <div class="case-signal">
+              <div class="case-plot-head"><span>Daily posts · UTC</span><output class="case-reading">8 Oct 2024 · 2,895 posts · Peak day</output></div>
+              <div class="case-plot" aria-label="Explore daily posts for Hurricane Milton"></div>
+              <div class="case-axis" aria-hidden="true"><span class="case-start"></span><span class="case-end"></span></div>
+            </div>
+            <div class="case-actions">
+              <a class="case-open text-link" href="https://synlp.github.io/SURGE/live/event.html?id=surge300v2-026">Open event analysis</a>
+              <a class="case-locate" href="#family-panel" data-locate-id="surge300v2-026">Locate in catalog</a>
+            </div>
+          </div>
+        </article>
       </div>
+    </section>
+    <section id="research" class="benchmark" aria-labelledby="research-heading">
+      <div class="benchmark-copy">
+        <h2 id="research-heading">Forecasting benchmark <span class="benchmark-version">SURGE 1.0</span></h2>
+        <p>The paper uses a fixed set of events to predict discussion intensity and sentiment polarity. Chronological splits let researchers compare models on the same held-out periods.</p>
+        <a class="text-link" href="https://synlp.github.io/SURGE/dataset.html">Read the evaluation protocol</a>
+      </div>
+      <dl class="benchmark-stats">
+        <div><dt>Benchmark events</dt><dd>67</dd></div>
+        <div><dt>Retained posts</dt><dd>817,442</dd></div>
+        <div><dt>Train / validation / test</dt><dd>70 / 10 / 20<span>%</span></dd></div>
+      </dl>
+    </section>
+    <section class="replay-section" id="replay" aria-labelledby="example-title">
+      <details id="replay-example">
+        <summary class="example-summary">
+          <span><small>Interactive example</small><strong id="example-title">Replay a week of public discussion</strong></span>
+          <span class="example-toggle"><span class="open-label">Show example</span><span class="close-label">Hide example</span><span aria-hidden="true" class="toggle-mark"></span></span>
+        </summary>
+      <div class="section-bar">
+        <h2 id="replay-heading">Event replay</h2>
+        <label class="week-control"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M7.5 3.5v4m9-4v4M4 10h16"/></svg><span class="sr">Choose a week</span><select id="week-select"></select><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></label>
+      </div>
+      <div class="replay-grid">
+        <article class="plot-card">
+          <div class="plot-head">
+            <div><h3>Discussion over time</h3><p id="plot-desc">Daily posts in the public archive</p></div>
+            <div class="metric-switch" role="group" aria-label="Comparison metric">
+              <button data-metric="posts" aria-pressed="true">Post volume</button><button data-metric="delta" aria-pressed="false">Daily change</button>
+            </div>
+          </div>
+          <div id="plot" class="plot" aria-describedby="plot-desc"></div>
+          <div id="event-keys" class="event-keys" role="group" aria-label="Select an event"></div>
+          <div class="transport">
+            <button class="play" id="play" type="button" aria-pressed="false"><span id="play-icon" aria-hidden="true">▶</span><span id="play-text">Play week</span></button>
+            <label class="time-slider"><span class="sr">Replay date</span><input type="range" min="0" max="6" step="1" value="3" id="day-slider"></label>
+            <div class="step-controls"><button type="button" id="prev" aria-label="Previous day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg></button><output id="day-label" for="day-slider"></output><button type="button" id="next" aria-label="Next day"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button></div>
+          </div>
+        </article>
+        <aside class="event-detail" id="detail" aria-labelledby="detail-name">
+          <div class="detail-top"><span class="section-tag">Event detail</span><span id="detail-date" class="date-stamp"></span></div>
+          <h3 id="detail-name"></h3>
+          <div class="detail-numbers">
+            <div><span class="measure-label">Observed posts</span><b id="detail-posts"></b></div>
+            <div><span class="measure-label">Daily change</span><b id="detail-delta"></b></div>
+          </div>
+          <div class="detail-tabs" role="tablist" aria-label="Event evidence">
+            <button role="tab" data-tab="activity" id="tab-activity" aria-controls="tab-body" aria-selected="true">Activity</button>
+            <button role="tab" data-tab="sentiment" id="tab-sentiment" aria-controls="tab-body" aria-selected="false">Sentiment</button>
+            <button role="tab" data-tab="place" id="tab-place" aria-controls="tab-body" aria-selected="false">Place</button>
+          </div>
+          <div role="tabpanel" id="tab-body" aria-labelledby="tab-activity" tabindex="0"></div>
+          <a class="detail-link" id="event-link" href="https://synlp.github.io/SURGE/live/index.html">Open full event</a>
+        </aside>
+      </div>
+      <div class="replay-note"><p><span class="note-mark" aria-hidden="true">≈</span><span id="day-reading"></span></p><details id="method"><summary>Data notes</summary><div class="method-body"><p id="method-copy"></p><a id="source-data" href="https://synlp.github.io/SURGE/dataset.html">View the selected event’s source data</a></div></details></div>
+      <p class="sr" role="status" id="announce"></p>
+      </details>
     </section>
   </main>
-
-  <footer class="footer">
-    <div class="footer-inner">
-      <span>SURGE Dataset</span>
-      <span><a href="https://github.com/synlp/SURGE">github.com/synlp/SURGE</a></span>
-    </div>
-  </footer>
-  <script src="live/data/event-catalog-v1.js"></script>
-  <script src="live/data/collection-summary-v1.js"></script>
-  <script>
-    const ceasefireDisplayTitle = "U.S.–Iran Ceasefire Negotiations";
-    (() => {
-      const catalog = window.SURGE_EVENT_CATALOG;
-      if (!catalog || !Array.isArray(catalog.events) || !catalog.events.length) return;
-      const browsableEvents = catalog.events.length;
-      const detailPosts = catalog.events.reduce((sum, event) => sum + Number(event.postCount || event.sourcePostCount || 0), 0);
-      const collectionSummary = window.SURGE_COLLECTION_SUMMARY || {};
-      const totalEvents = Number(collectionSummary.totalEvents || collectionSummary.browsableEvents || browsableEvents);
-      const totalPosts = Number(collectionSummary.totalPosts || detailPosts);
-      const compactNumber = value => new Intl.NumberFormat("en-US", {
-        notation: "compact",
-        maximumFractionDigits: 2
-      }).format(value);
-      document.querySelector("#release-event-count").textContent = new Intl.NumberFormat("en-US").format(totalEvents);
-      document.querySelector("#release-post-count").textContent = compactNumber(totalPosts);
-      document.querySelector("#release-scale").textContent = `${new Intl.NumberFormat("en-US").format(totalEvents)} events and ${compactNumber(totalPosts)} posts in the current collection.`;
-      document.querySelector("#featured-event-count").textContent = `${new Intl.NumberFormat("en-US").format(browsableEvents)} events online`;
-      document.querySelector("#registry-event-count").textContent = new Intl.NumberFormat("en-US").format(totalEvents);
-      const featured = catalog.events.find(event => event.id === "surge300v2-127");
-      if (!featured) return;
-      document.querySelector("#featured-title").textContent = "American 250";
-      document.querySelector("#featured-summary").textContent = "Explore public discussion around the 250th anniversary of U.S. independence.";
-      document.querySelector("#featured-category").textContent = String(featured.category || "Event analysis").replaceAll("_", " ");
-      document.querySelector("#featured-posts").textContent = new Intl.NumberFormat("en-US").format(Number(featured.postCount || featured.sourcePostCount || 0));
-      document.querySelector("#featured-date").textContent = "July 4, 2026";
-      document.querySelector("#featured-link").href = `live/event.html?id=${encodeURIComponent(featured.id)}&return=index.html`;
-    })();
-
-    (() => {
-      const demos = [
-        {
-          id: "middleeastceasefirecrisis",
-          title: ceasefireDisplayTitle,
-          window: "May 24 — Jun 21, 2026",
-          posts: 529925,
-          labeled: 271972,
-          bins: 112,
-          replies: 494716,
-          coverage: 87.1,
-          sentiment: [16.0, 9.2, 74.8],
-          excerpts: [
-            { date: "Jun 2026", type: "Public post", tone: "positive", text: "The precision strikes have ended, the ceasefire has not been violated, and strong pressure continues to be applied to the Iranian nuclear issue—this is true strategic deterrence.", postUrl: "https://x.com/EstherEdenaw6f/status/2059086549795623011" },
-            { date: "Jun 2026", type: "News update", tone: "neutral", text: "U.S. conducts ‘self-defense’ strikes in Iran, targeting missile launch sites and mine-laying boats. CENTCOM says the strikes were meant to protect troops.", postUrl: "https://x.com/MeghUpdates/status/2059088824215708060" },
-            { date: "Jun 2026", type: "Public post", tone: "negative", text: "In what universe do we define this as ‘productive negotiations’ or a ‘valid ceasefire’?!", postUrl: "https://x.com/SaraHirschhorn1/status/2059084971793416666" }
-          ]
-        },
-        {
-          id: "surge300v2-127",
-          title: "America 250",
-          window: "Jun 11 — Jul 09, 2026",
-          posts: 137114,
-          labeled: 75730,
-          bins: 112,
-          replies: 125252,
-          coverage: 84.9,
-          sentiment: [40.2, 7.3, 52.5],
-          excerpts: [
-            { date: "Jul 24", type: "Public post", tone: "positive", text: "America wasn't founded on shared ancestry or geography—it was founded on an idea: that every person is created equal and endowed with the rights to life, liberty, and the pursuit of happiness.", postUrl: "https://x.com/YankeeInstitute/status/2080663292104561090" },
-            { date: "Jul 09", type: "Media report", tone: "neutral", text: "Fox News peaked at over 5.4 million viewers for America's 250th Independence Day, with nearly 700,000 viewers in the demo.", postUrl: "https://x.com/RoadMN/status/2075264587486703751" },
-            { date: "Jul 19", type: "Public post", tone: "negative", text: "The America 250 celebration should have capped off with the scale and creativity of the World Cup halftime show. Instead, it ended up a missed opportunity and an embarrassment.", postUrl: "https://x.com/Bruce_DePuyt/status/2078936050777342041" }
-          ]
-        },
-        {
-          id: "hormuzenergyinflation2026",
-          title: "Strait of Hormuz Energy and Inflation Crisis",
-          window: "Jun 11 — Jul 09, 2026",
-          posts: 134487,
-          labeled: 52963,
-          bins: 112,
-          replies: 117908,
-          coverage: 89.7,
-          sentiment: [18.8, 14.6, 66.6],
-          excerpts: [
-            { date: "Jul 23", type: "Market view", tone: "positive", text: "The Iran war and closure of the Strait of Hormuz could have produced a far worse energy shock. Oil is back above $100, but markets have remained relatively calm.", postUrl: "https://x.com/SteveForbesCEO/status/2080416053062943003" },
-            { date: "Jul 25", type: "News update", tone: "neutral", text: "President Trump ordered a halt to U.S. airstrikes on Iran after thirteen nights, with Oman mediating talks in Tehran to reopen the Strait of Hormuz.", postUrl: "https://x.com/MTS_alerts/status/2081152622179049533" },
-            { date: "Jul 25", type: "Public analysis", tone: "negative", text: "A tanker strike in the Strait of Hormuz moves through shipping insurance, oil prices, inflation, central-bank decisions, and eventually lands on someone's mortgage rate.", postUrl: "https://x.com/PhilosophyOnX/status/2081132691471438048" }
-          ]
-        }
-      ];
-      const track = document.querySelector("#case-carousel");
-      const dots = document.querySelector("#case-dots");
-      const counter = document.querySelector("#case-counter");
-      if (!track || !dots || !counter) return;
-      const number = value => new Intl.NumberFormat("en-US").format(value);
-      const postMarkup = ({ date, type, tone, text, image, alt, postUrl, mediaUrl = "" }) => `
-        <article class="processed-post${image ? "" : " no-media"}">
-          ${image
-            ? `<a class="post-media-link" href="${postUrl}" target="_blank" rel="noopener noreferrer" aria-label="Open the source post" data-media-source="${mediaUrl}"><img src="${image}" alt="${alt}" loading="lazy" decoding="async"></a>`
-            : ""}
-          <div class="processed-post-copy">
-            <div class="processed-post-meta"><span>${date}</span><span>${type}</span><span class="sentiment-chip ${tone}">${tone}</span><a class="post-source-link" href="${postUrl}" target="_blank" rel="noopener noreferrer">Source&nbsp;&nearr;</a></div>
-            <blockquote>“${text}”</blockquote>
-          </div>
-        </article>`;
-      track.innerHTML = demos.map((demo, index) => `
-        <article class="event-story-card" id="event-story-${index + 1}" aria-label="${demo.title}">
-          <header class="event-story-head">
-            <div><span class="event-story-index">Event story ${String(index + 1).padStart(2, "0")}</span><h3>${demo.title}</h3></div>
-            <span class="event-story-window">${demo.window}</span>
-          </header>
-          <div class="case-proof" aria-label="${demo.title} processing summary">
-            <div class="case-proof-item"><strong>${number(demo.posts)}</strong><span>collected posts</span></div>
-            <div class="case-proof-item"><strong>${number(demo.labeled)}</strong><span>sentiment labels</span></div>
-            <div class="case-proof-item"><strong>${number(demo.bins)}</strong><span>six-hour bins</span></div>
-            <div class="case-proof-item"><strong>${number(demo.replies)}</strong><span>reply posts</span></div>
-          </div>
-          <div class="case-study-grid">
-            <div class="case-chart-panel">
-              <div class="case-panel-head">
-                <div><strong>Discussion activity over time</strong><span>Posts aggregated into six-hour UTC intervals</span></div>
-                <div class="case-peak"><b id="case-peak-${index}">—</b><br>peak posts / 6H</div>
-              </div>
-              <svg class="case-chart" id="case-chart-${index}" viewBox="0 0 760 250" role="img" aria-label="${demo.title} discussion activity">
-                <text x="380" y="125" text-anchor="middle" fill="#8fa1b9" font-size="13">Loading released event series...</text>
-              </svg>
-              <div class="case-axis" id="case-axis-${index}" aria-hidden="true"><span>Start</span><span>Event timeline</span><span>End</span></div>
-              <div class="sentiment-band">
-                <div class="sentiment-band-head"><span>Sentiment distribution</span><span>${demo.coverage}% of event-window posts labeled</span></div>
-                <div class="sentiment-mix" aria-label="${demo.sentiment[0]}% positive, ${demo.sentiment[1]}% neutral, ${demo.sentiment[2]}% negative">
-                  <span style="width:${demo.sentiment[0]}%;background:#4d8b62"></span>
-                  <span style="width:${demo.sentiment[1]}%;background:#9aa7b8"></span>
-                  <span style="width:${demo.sentiment[2]}%;background:#b54d42"></span>
-                </div>
-                <div class="sentiment-legend"><span><i style="background:#4d8b62"></i>${demo.sentiment[0]}% positive</span><span><i style="background:#9aa7b8"></i>${demo.sentiment[1]}% neutral</span><span><i style="background:#b54d42"></i>${demo.sentiment[2]}% negative</span></div>
-              </div>
-            </div>
-            <aside class="case-excerpts">
-              <div class="excerpt-heading">
-                <h3>Reviewed post excerpts</h3><p class="case-excerpts-intro">Posts selected for topic relevance, readable context, and suitability for public display.</p>
-              </div>
-              ${demo.excerpts.map(postMarkup).join("")}
-            </aside>
-          </div>
-          <footer class="event-story-footer">
-            <p class="case-caption">Selected from collected public posts. Excerpts are lightly trimmed for readability; the chart and sentiment mix use the published event analysis.</p>
-            <a class="case-link" href="live/event.html?id=${encodeURIComponent(demo.id)}&return=index.html">Open full event analysis&nbsp;&rarr;</a>
-          </footer>
-        </article>`).join("");
-      dots.innerHTML = demos.map((demo, index) => `<button class="case-dot" type="button" aria-label="Show ${demo.title}" aria-current="${index === 0}"></button>`).join("");
-
-      const ns = "http://www.w3.org/2000/svg";
-      const drawChart = (svg, points, chartIndex) => {
-        const add = (name, attrs = {}) => {
-          const node = document.createElementNS(ns, name);
-          Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, String(value)));
-          svg.appendChild(node);
-          return node;
-        };
-        svg.replaceChildren();
-        const width = 760;
-        const top = 16;
-        const bottom = 226;
-        const maxVolume = Math.max(...points.map(point => Number(point.volume || 0)), 1);
-        const x = index => index / (points.length - 1) * width;
-        const y = volume => bottom - Number(volume || 0) / maxVolume * (bottom - top);
-        const gradientId = `case-area-gradient-${chartIndex}`;
-        const defs = add("defs");
-        const gradient = document.createElementNS(ns, "linearGradient");
-        gradient.setAttribute("id", gradientId);
-        gradient.setAttribute("x1", "0"); gradient.setAttribute("y1", "0"); gradient.setAttribute("x2", "0"); gradient.setAttribute("y2", "1");
-        [["0%", ".58"], ["100%", ".03"]].forEach(([offset, opacity]) => {
-          const stop = document.createElementNS(ns, "stop");
-          stop.setAttribute("offset", offset); stop.setAttribute("stop-color", "#6f9fe1"); stop.setAttribute("stop-opacity", opacity); gradient.appendChild(stop);
-        });
-        defs.appendChild(gradient);
-        [0, .25, .5, .75, 1].forEach(fraction => {
-          const lineY = bottom - fraction * (bottom - top);
-          add("line", { x1: 0, y1: lineY, x2: width, y2: lineY, stroke: "rgba(255,255,255,.11)", "stroke-width": 1 });
-        });
-        const linePath = points.map((point, index) => `${index ? "L" : "M"}${x(index).toFixed(2)},${y(point.volume).toFixed(2)}`).join(" ");
-        add("path", { d: `${linePath} L${width},${bottom} L0,${bottom} Z`, fill: `url(#${gradientId})` });
-        add("path", { d: linePath, fill: "none", stroke: "#8cb6ef", "stroke-width": 2.2, "stroke-linejoin": "round", "vector-effect": "non-scaling-stroke" });
-        const peakIndex = points.reduce((best, point, index) => Number(point.volume || 0) > Number(points[best].volume || 0) ? index : best, 0);
-        const peakX = x(peakIndex);
-        const peakY = y(points[peakIndex].volume);
-        add("line", { x1: peakX, y1: peakY, x2: peakX, y2: bottom, stroke: "#8fd4aa", "stroke-width": 1, "stroke-dasharray": "4 5", opacity: .75 });
-        add("circle", { cx: peakX, cy: peakY, r: 5, fill: "#0e1b34", stroke: "#8fd4aa", "stroke-width": 3 });
-      };
-      demos.forEach(async (demo, index) => {
-        try {
-          const response = await fetch(`live/data/event-details-v1/${encodeURIComponent(demo.id)}.json`);
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-          const detail = await response.json();
-          const releasedEvent = detail.event || detail;
-          const points = Array.isArray(releasedEvent.points) ? releasedEvent.points.filter(point => Number.isFinite(Number(point.volume))) : [];
-          if (points.length < 2) throw new Error("Event series unavailable");
-          drawChart(document.querySelector(`#case-chart-${index}`), points, index);
-          const peak = Math.max(...points.map(point => Number(point.volume || 0)));
-          document.querySelector(`#case-peak-${index}`).textContent = number(peak);
-          const formatDate = value => new Date(value).toLocaleDateString("en-US", { month: "short", day: "2-digit", timeZone: "UTC" });
-          const axis = document.querySelector(`#case-axis-${index}`);
-          axis.innerHTML = `<span>${formatDate(points[0].time)}</span><span>Event timeline</span><span>${formatDate(points[points.length - 1].time)}</span>`;
-        } catch (error) {
-          document.querySelector(`#case-chart-${index}`).innerHTML = '<text x="380" y="125" text-anchor="middle" fill="#8fa1b9" font-size="13">Published series is temporarily unavailable.</text>';
-          document.querySelector(`#case-peak-${index}`).textContent = "—";
-        }
-      });
-
-      let activeIndex = 0;
-      const dotButtons = [...dots.querySelectorAll("button")];
-      const storyCards = [...track.querySelectorAll(".event-story-card")];
-      const wrapIndex = index => (index + demos.length) % demos.length;
-      const updateActive = index => {
-        activeIndex = wrapIndex(index);
-        counter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(demos.length).padStart(2, "0")}`;
-        dotButtons.forEach((dot, dotIndex) => dot.setAttribute("aria-current", String(dotIndex === activeIndex)));
-        storyCards.forEach((card, cardIndex) => {
-          card.classList.remove("is-active", "is-prev", "is-next");
-          if (cardIndex === activeIndex) card.classList.add("is-active");
-          else if (cardIndex === wrapIndex(activeIndex - 1)) card.classList.add("is-prev");
-          else if (cardIndex === wrapIndex(activeIndex + 1)) card.classList.add("is-next");
-          card.setAttribute("aria-hidden", String(cardIndex !== activeIndex));
-        });
-      };
-      const goTo = index => updateActive(index);
-      let autoplayTimer;
-      const stopAutoplay = () => window.clearInterval(autoplayTimer);
-      const startAutoplay = () => {
-        stopAutoplay();
-        autoplayTimer = window.setInterval(() => goTo(activeIndex + 1), 10000);
-      };
-      const manualGoTo = index => {
-        goTo(index);
-        startAutoplay();
-      };
-      document.querySelector("#case-prev").addEventListener("click", () => manualGoTo(activeIndex - 1));
-      document.querySelector("#case-next").addEventListener("click", () => manualGoTo(activeIndex + 1));
-      dotButtons.forEach((dot, index) => dot.addEventListener("click", () => manualGoTo(index)));
-      storyCards.forEach((card, index) => card.addEventListener("click", () => {
-        if (index !== activeIndex) manualGoTo(index);
-      }));
-      track.tabIndex = 0;
-      track.addEventListener("keydown", event => {
-        if (event.key === "ArrowLeft") manualGoTo(activeIndex - 1);
-        if (event.key === "ArrowRight") manualGoTo(activeIndex + 1);
-      });
-      track.addEventListener("pointerenter", stopAutoplay);
-      track.addEventListener("pointerleave", startAutoplay);
-      track.addEventListener("focusin", stopAutoplay);
-      track.addEventListener("focusout", event => {
-        if (!track.contains(event.relatedTarget)) startAutoplay();
-      });
-      document.addEventListener("visibilitychange", () => document.hidden ? stopAutoplay() : startAutoplay());
-      updateActive(0);
-      startAutoplay();
-    })();
-  </script>
+  <footer class="site-foot"><div class="wrap"><a class="footer-name" href="#top">SURGE</a><span>Social-media Unified Reaction-Graph Event dataset</span><a href="https://synlp.github.io/SURGE/">Project home</a></div></footer>
+  <noscript><p>Enable JavaScript for the interactive replay, or <a href="https://synlp.github.io/SURGE/live/index.html">open the public event archive</a>.</p></noscript>
 </body>
 </html>
