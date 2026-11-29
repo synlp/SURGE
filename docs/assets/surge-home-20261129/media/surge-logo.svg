@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 92" role="img" aria-labelledby="title desc">
   <title id="title">SURGE Event Intelligence</title>
-  <desc id="desc">SURGE wordmark paired with a distorted event grid.</desc>
+  <desc id="desc">SURGE wordmark with a blue wave underneath, beside a distorted event grid.</desc>
   <g transform="translate(2 2)">
     <rect width="88" height="88" rx="18" fill="#f5f2ed"/>
     <g stroke="#f5f2ed" stroke-width="3.2" stroke-linejoin="round">
@@ -12,7 +12,13 @@
     </g>
   </g>
   <text x="112" y="55" fill="#092541" font-family="Arial Black, Arial, sans-serif" font-size="47" font-weight="900" letter-spacing="-2">SURGE</text>
-  <path d="M111 54c45 8 98 8 155-1" fill="none" stroke="#f5f2ed" stroke-width="4" stroke-linecap="round"/>
-  <path d="M166 61c36 1 73-2 111-7" fill="none" stroke="#3158b0" stroke-width="2.2" stroke-linecap="round"/>
+  <path fill="#3158b0" d="M112 63
+    C125 63 134 57 146 58 C159 59 166 66 178 66
+    C191 66 197 57 210 57 C223 57 228 65 241 65
+    C254 65 260 57 273 57 C284 57 290 63 298 65
+    C289 65 282 61 272 61 C260 61 254 69 241 69
+    C227 69 222 61 210 61 C198 61 191 70 178 70
+    C164 70 157 62 145 62
+    C133 62 124 66 112 64 Z"/>
   <text x="115" y="80" fill="#092541" font-family="Arial, sans-serif" font-size="7.5" font-weight="700" letter-spacing="6">EVENT INTELLIGENCE</text>
 </svg>
